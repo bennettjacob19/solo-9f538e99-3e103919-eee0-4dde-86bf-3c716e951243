@@ -1,0 +1,237 @@
+已连接 http://127.0.0.1:8000；实收日志目录 /workspace/data
+
+==============================================================================
+场景：duplicate
+==============================================================================
+
+── 重置演练状态
+   POST /sim/reset → HTTP 200
+   {"clock": 0, "meters": [{"meter_id": "M1", "label": "1号水表", "location": "北区 1 单元", "note": "电池供电抄表终端，LoRaWAN Class A，上行结束后只开 RX1/RX2 两个短窗"}, {"meter_id": "M2", "label": "2号水表", "location": "南区 2 单元", "note": "电池供电抄表终端，LoRaWAN Class A，上行结束后只开 RX1/RX2 两个短窗"}], "gateways": [{"gateway_id": "GW1", "label": "1号网关（UDP 接收端 GW1）", "udp_target": "127.0.0.1:17001", "earliest_second": 0, "cooldown_seconds": 0, "last_send_at": null, "cooldown_until": null, "current_second": 0, "eligible_now": true, "block_reasons": [], "send_count": 0}, {"gateway_id": "GW2", "label": "2号网关（UDP 接收端 GW2）", "udp_target": "127.0.0.1:17002", "earliest_second": 0, "cooldown_seconds": 0, "last_send_at": null, "cooldown_until": null, "current_second": 0, "eligible_now": true, "block_reasons": [], "send_count": 0}], "frames": [], "downlinks": [], "unacknowledged": [], "events": [{"seq": 1, "at_second": 0, "kind": "sim_reset", "keep_gateway_config": false}]}
+
+── 配置 GW1：第 0 秒起可发、冷却 0
+   PUT /gateways/GW1/config → HTTP 200
+   {"updated": true, "gateway": {"gateway_id": "GW1", "label": "1号网关（UDP 接收端 GW1）", "udp_target": "127.0.0.1:17001", "earliest_second": 0, "cooldown_seconds": 0, "last_send_at": null, "cooldown_until": null, "current_second": 0, "eligible_now": true, "block_reasons": [], "send_count": 0}}
+
+── 配置 GW2：第 0 秒起可发、冷却 0
+   PUT /gateways/GW2/config → HTTP 200
+   {"updated": true, "gateway": {"gateway_id": "GW2", "label": "2号网关（UDP 接收端 GW2）", "udp_target": "127.0.0.1:17002", "earliest_second": 0, "cooldown_seconds": 0, "last_send_at": null, "cooldown_until": null, "current_second": 0, "eligible_now": true, "block_reasons": [], "send_count": 0}}
+
+── 登记 M1#101，上行结束秒 t0=0（RX1=1, RX2=2）
+   POST /frames → HTTP 200
+   {"created": true, "frame": {"meter_id": "M1", "meter_label": "1号水表", "frame_no": 101, "uplink_end": 0, "registered_at": 0, "clock_now": 0, "status": "pending", "resolved_at": null, "windows": [{"window": 1, "name": "RX1", "offset_after_uplink_end": 1, "open_second": 1, "state": "scheduled", "opened_at": null, "decided_at": null, "gateway_id": null, "detail": null}, {"window": 2, "name": "RX2", "offset_after_uplink_end": 2, "open_second": 2, "state": "scheduled", "opened_at": null, "decided_at": null, "gateway_id": null, "detail": null}], "relays": [], "relayed_gateway_ids": [], "relay_gateway_eligibility_now": [], "downlink": null, "unacked_code": null, "unacked_reason": null, "events": [{"at_second": 0, "kind": "uplink_registered", "meter_id": "M1", "frame_no": 101, "uplink_end": 0, "rx1_second": 1, "rx2_second": 2}]}}
+   ✅ PASS 帧登记成功
+
+── GW1 转报 M1#101
+   POST /relays → HTTP 200
+   {"accepted": true, "relay": {"seq": 1, "gateway_id": "GW1", "relay_at": 0, "uplink_end": 0, "late": false, "usable": true, "note": "转报已受理（虚拟第 0 秒），可用于 RX1/RX2 裁决"}, "frame": {"meter_id": "M1", "meter_label": "1号水表", "frame_no": 101, "uplink_end": 0, "registered_at": 0, "clock_now": 0, "status": "pending", "resolved_at": null, "windows": [{"window": 1, "name": "RX1", "offset_after_uplink_end": 1, "open_second": 1, "state": "scheduled", "opened_at": null, "decided_at": null, "gateway_id": null, "detail": null}, {"window": 2, "name": "RX2", "offset_after_uplink_end": 2, "open_second": 2, "state": "scheduled", "opened_at": null, "decided_at": null, "gateway_id": null, "detail": null}], "relays": [{"seq": 1, "gateway_id": "GW1", "relay_at": 0, "uplink_end": 0, "late": false, "usable": true, "note": "转报已受理（虚拟第 0 秒），可用于 RX1/RX2 裁决"}], "relayed_gateway_ids": ["GW1"], "relay_gateway_eligibility_now": [{"gateway_id": "GW1", "label": "1号网关（UDP 接收端 GW1）", "udp_target": "127.0.0.1:17001", "earliest_second": 0, "cooldown_seconds": 0, "last_send_at": null, "cooldown_until": null, "current_second": 0, "eligible_now": true, "block_reasons": [], "send_count": 0}], "downlink": null, "unacked_code": n …
+   ✅ PASS GW1 转报受理且可用
+
+── GW2 转报 M1#101（同一帧的第二份转报）
+   POST /relays → HTTP 200
+   {"accepted": true, "relay": {"seq": 2, "gateway_id": "GW2", "relay_at": 0, "uplink_end": 0, "late": false, "usable": true, "note": "转报已受理（虚拟第 0 秒），可用于 RX1/RX2 裁决"}, "frame": {"meter_id": "M1", "meter_label": "1号水表", "frame_no": 101, "uplink_end": 0, "registered_at": 0, "clock_now": 0, "status": "pending", "resolved_at": null, "windows": [{"window": 1, "name": "RX1", "offset_after_uplink_end": 1, "open_second": 1, "state": "scheduled", "opened_at": null, "decided_at": null, "gateway_id": null, "detail": null}, {"window": 2, "name": "RX2", "offset_after_uplink_end": 2, "open_second": 2, "state": "scheduled", "opened_at": null, "decided_at": null, "gateway_id": null, "detail": null}], "relays": [{"seq": 1, "gateway_id": "GW1", "relay_at": 0, "uplink_end": 0, "late": false, "usable": true, "note": "转报已受理（虚拟第 0 秒），可用于 RX1/RX2 裁决"}, {"seq": 2, "gateway_id": "GW2", "relay_at": 0, "uplink_end": 0, "late": false, "usable": true, "note": "转报已受理（虚拟第 0 秒），可用于 RX1/RX2 裁决"}], "relayed_gateway_ids": ["GW1", "GW2"], "relay_gateway_eligibility_now": [{"gateway_id": "GW1", "label": "1号网关（UDP 接收端 GW1）", "udp_target": "127.0.0.1:17001", "earliest_second": 0, "cooldown_seconds": 0, "last_send_at": null …
+   ✅ PASS GW2 转报受理且可用
+
+── 按帧查询：窗口/转报网关
+   GET /frames/M1/101 → HTTP 200
+   {"frame": {"meter_id": "M1", "meter_label": "1号水表", "frame_no": 101, "uplink_end": 0, "registered_at": 0, "clock_now": 0, "status": "pending", "resolved_at": null, "windows": [{"window": 1, "name": "RX1", "offset_after_uplink_end": 1, "open_second": 1, "state": "scheduled", "opened_at": null, "decided_at": null, "gateway_id": null, "detail": null}, {"window": 2, "name": "RX2", "offset_after_uplink_end": 2, "open_second": 2, "state": "scheduled", "opened_at": null, "decided_at": null, "gateway_id": null, "detail": null}], "relays": [{"seq": 1, "gateway_id": "GW1", "relay_at": 0, "uplink_end": 0, "late": false, "usable": true, "note": "转报已受理（虚拟第 0 秒），可用于 RX1/RX2 裁决"}, {"seq": 2, "gateway_id": "GW2", "relay_at": 0, "uplink_end": 0, "late": false, "usable": true, "note": "转报已受理（虚拟第 0 秒），可用于 RX1/RX2 裁决"}], "relayed_gateway_ids": ["GW1", "GW2"], "relay_gateway_eligibility_now": [{"gateway_id": "GW1", "label": "1号网关（UDP 接收端 GW1）", "udp_target": "127.0.0.1:17001", "earliest_second": 0, "cooldown_seconds": 0, "last_send_at": null, "cooldown_until": null, "current_second": 0, "eligible_now": true, "block_reasons": [], "send_count": 0}, {"gateway_id": "GW2", "label": "2号网关（UDP 接收端 GW2）", "udp …
+   ✅ PASS 该帧同时有 GW1、GW2 两份转报 | ['GW1', 'GW2']
+   ✅ PASS 两份转报均标记 usable
+
+── 推进到第 1 秒（RX1 开窗）
+   POST /sim/tick → HTTP 200
+   {"clock": 1, "events": [{"seq": 7, "at_second": 1, "kind": "window_open", "meter_id": "M1", "frame_no": 101, "window": 1, "window_second": 1, "event": {"at_second": 1, "kind": "window_open", "meter_id": "M1", "frame_no": 101, "window": 1, "window_name": "RX1", "window_second": 1, "tick_second": 1}}]}
+   ✅ PASS 第 1 秒产生 RX1 window_open | ['window_open']
+
+── RX1 手动发送（不指定网关，自动选字典序首个合格者）
+   POST /frames/M1/101/send → HTTP 200
+   {"sent": true, "downlink": {"ack_id": "ACK-M1-101-0001", "meter_id": "M1", "frame_no": 101, "gateway_id": "GW1", "window": 1, "window_name": "RX1", "send_second": 1, "decision": "manual_rx1", "udp_target": "127.0.0.1:17001", "payload": {"protocol": "class-a-ack-drill/1", "kind": "downlink_ack_command", "ack_id": "ACK-M1-101-0001", "meter_id": "M1", "meter_label": "1号水表", "frame_no": 101, "uplink_end": 0, "window": 1, "window_name": "RX1", "window_second": 1, "virtual_send_second": 1, "gateway_id": "GW1", "gateway_label": "1号网关（UDP 接收端 GW1）", "decision": "manual_rx1", "issued_wall_ts": 1796442137.8309317}, "wall_sent": 1796442137.8310356}}
+   ✅ PASS 确认发送成功（HTTP 200） | status=200
+   ✅ PASS 只产生一条确认且走 RX1
+   ✅ PASS 两台都合格时确定性选择 GW1 | GW1
+
+── 同一帧重复发送（必须拒绝）
+   POST /frames/M1/101/send → HTTP 409
+   {"error": {"code": "FRAME_ALREADY_ACKED", "message": "帧 M1#101 已在第 1 秒经 GW1（RX1）发出确认 ACK-M1-101-0001；同一表同一帧最多发一次", "details": {"downlink": {"ack_id": "ACK-M1-101-0001", "meter_id": "M1", "frame_no": 101, "gateway_id": "GW1", "window": 1, "window_name": "RX1", "send_second": 1, "decision": "manual_rx1", "udp_target": "127.0.0.1:17001", "payload": {"protocol": "class-a-ack-drill/1", "kind": "downlink_ack_command", "ack_id": "ACK-M1-101-0001", "meter_id": "M1", "meter_label": "1号水表", "frame_no": 101, "uplink_end": 0, "window": 1, "window_name": "RX1", "window_second": 1, "virtual_send_second": 1, "gateway_id": "GW1", "gateway_label": "1号网关（UDP 接收端 GW1）", "decision": "manual_rx1", "issued_wall_ts": 1796442137.8309317}, "wall_sent": 1796442137.8310356}}}}
+   ✅ PASS 重复发送返回 409 FRAME_ALREADY_ACKED | status=409 code=FRAME_ALREADY_ACKED
+
+── 推进到第 2 秒（帧已确认，不应再发）
+   POST /sim/tick → HTTP 200
+   {"clock": 2, "events": []}
+   ✅ PASS 第 2 秒没有新的 downlink_sent 事件 | []
+
+── 读取两个 UDP 接收端 JSONL，按 ack_id 核对实收
+   FS data → HTTP 0
+   {"receipt_files": ["gw1_received.jsonl"], "hits": 1}
+   ✅ PASS UDP 实收恰好 1 条该 ack 的指令 | hits=1
+   ✅ PASS 实收方是 GW1 的 UDP 接收端 | ['GW1']
+   ✅ PASS 实收指令内容含表号/帧号/窗口/秒 | {"protocol": "class-a-ack-drill/1", "kind": "downlink_ack_command", "ack_id": "ACK-M1-101-0001", "meter_id": "M1", "meter_label": "1号水表", "frame_no": 101, "uplink_end": 0, "window": 1, "window_name": "RX1", "window_second": 1, "virtual_send_second": 1, "gateway_id": "GW1", "gateway_label": "1号网关（UDP
+   ✅ PASS GW2 接收端没有收到 M1#101 的确认（只选一个网关下发） | GW2 receipts for frame=['GW1']
+
+场景 duplicate 结果：15/15 检查通过 → OK
+
+==============================================================================
+场景：contention
+==============================================================================
+
+── 重置演练状态
+   POST /sim/reset → HTTP 200
+   {"clock": 0, "meters": [{"meter_id": "M1", "label": "1号水表", "location": "北区 1 单元", "note": "电池供电抄表终端，LoRaWAN Class A，上行结束后只开 RX1/RX2 两个短窗"}, {"meter_id": "M2", "label": "2号水表", "location": "南区 2 单元", "note": "电池供电抄表终端，LoRaWAN Class A，上行结束后只开 RX1/RX2 两个短窗"}], "gateways": [{"gateway_id": "GW1", "label": "1号网关（UDP 接收端 GW1）", "udp_target": "127.0.0.1:17001", "earliest_second": 0, "cooldown_seconds": 0, "last_send_at": null, "cooldown_until": null, "current_second": 0, "eligible_now": true, "block_reasons": [], "send_count": 0}, {"gateway_id": "GW2", "label": "2号网关（UDP 接收端 GW2）", "udp_target": "127.0.0.1:17002", "earliest_second": 0, "cooldown_seconds": 0, "last_send_at": null, "cooldown_until": null, "current_second": 0, "eligible_now": true, "block_reasons": [], "send_count": 0}], "frames": [], "downlinks": [], "unacknowledged": [], "events": [{"seq": 1, "at_second": 0, "kind": "sim_reset", "keep_gateway_config": false}]}
+
+── GW1：第 0 秒可发，发完冷却 2 秒
+   PUT /gateways/GW1/config → HTTP 200
+   {"updated": true, "gateway": {"gateway_id": "GW1", "label": "1号网关（UDP 接收端 GW1）", "udp_target": "127.0.0.1:17001", "earliest_second": 0, "cooldown_seconds": 2, "last_send_at": null, "cooldown_until": null, "current_second": 0, "eligible_now": true, "block_reasons": [], "send_count": 0}}
+
+── GW2：第 2 秒起才可发，冷却 0
+   PUT /gateways/GW2/config → HTTP 200
+   {"updated": true, "gateway": {"gateway_id": "GW2", "label": "2号网关（UDP 接收端 GW2）", "udp_target": "127.0.0.1:17002", "earliest_second": 2, "cooldown_seconds": 0, "last_send_at": null, "cooldown_until": null, "current_second": 0, "eligible_now": false, "block_reasons": ["NOT_STARTED：GW2 设定第 2 秒起才可发，当前第 0 秒"], "send_count": 0}}
+
+── 登记 M1#201 与 M2#202，均 t0=0（RX1=1 / RX2=2）
+   POST /frames×2 → HTTP 200
+   {}
+
+── M1#201 由 GW1 转报
+   POST /relays → HTTP 200
+   {"accepted": true, "relay": {"seq": 1, "gateway_id": "GW1", "relay_at": 0, "uplink_end": 0, "late": false, "usable": true, "note": "转报已受理（虚拟第 0 秒），可用于 RX1/RX2 裁决"}, "frame": {"meter_id": "M1", "meter_label": "1号水表", "frame_no": 201, "uplink_end": 0, "registered_at": 0, "clock_now": 0, "status": "pending", "resolved_at": null, "windows": [{"window": 1, "name": "RX1", "offset_after_uplink_end": 1, "open_second": 1, "state": "scheduled", "opened_at": null, "decided_at": null, "gateway_id": null, "detail": null}, {"window": 2, "name": "RX2", "offset_after_uplink_end": 2, "open_second": 2, "state": "scheduled", "opened_at": null, "decided_at": null, "gateway_id": null, "detail": null}], "relays": [{"seq": 1, "gateway_id": "GW1", "relay_at": 0, "uplink_end": 0, "late": false, "usable": true, "note": "转报已受理（虚拟第 0 秒），可用于 RX1/RX2 裁决"}], "relayed_gateway_ids": ["GW1"], "relay_gateway_eligibility_now": [{"gateway_id": "GW1", "label": "1号网关（UDP 接收端 GW1）", "udp_target": "127.0.0.1:17001", "earliest_second": 0, "cooldown_seconds": 2, "last_send_at": null, "cooldown_until": null, "current_second": 0, "eligible_now": true, "block_reasons": [], "send_count": 0}], "downlink": null, "unacked_code": n …
+
+── M1#201 由 GW2 转报
+   POST /relays → HTTP 200
+   {"accepted": true, "relay": {"seq": 2, "gateway_id": "GW2", "relay_at": 0, "uplink_end": 0, "late": false, "usable": true, "note": "转报已受理（虚拟第 0 秒），可用于 RX1/RX2 裁决"}, "frame": {"meter_id": "M1", "meter_label": "1号水表", "frame_no": 201, "uplink_end": 0, "registered_at": 0, "clock_now": 0, "status": "pending", "resolved_at": null, "windows": [{"window": 1, "name": "RX1", "offset_after_uplink_end": 1, "open_second": 1, "state": "scheduled", "opened_at": null, "decided_at": null, "gateway_id": null, "detail": null}, {"window": 2, "name": "RX2", "offset_after_uplink_end": 2, "open_second": 2, "state": "scheduled", "opened_at": null, "decided_at": null, "gateway_id": null, "detail": null}], "relays": [{"seq": 1, "gateway_id": "GW1", "relay_at": 0, "uplink_end": 0, "late": false, "usable": true, "note": "转报已受理（虚拟第 0 秒），可用于 RX1/RX2 裁决"}, {"seq": 2, "gateway_id": "GW2", "relay_at": 0, "uplink_end": 0, "late": false, "usable": true, "note": "转报已受理（虚拟第 0 秒），可用于 RX1/RX2 裁决"}], "relayed_gateway_ids": ["GW1", "GW2"], "relay_gateway_eligibility_now": [{"gateway_id": "GW1", "label": "1号网关（UDP 接收端 GW1）", "udp_target": "127.0.0.1:17001", "earliest_second": 0, "cooldown_seconds": 2, "last_send_at": null …
+
+── M2#202 先只由 GW1 转报（争用伏笔）
+   POST /relays → HTTP 200
+   {"accepted": true, "relay": {"seq": 3, "gateway_id": "GW1", "relay_at": 0, "uplink_end": 0, "late": false, "usable": true, "note": "转报已受理（虚拟第 0 秒），可用于 RX1/RX2 裁决"}, "frame": {"meter_id": "M2", "meter_label": "2号水表", "frame_no": 202, "uplink_end": 0, "registered_at": 0, "clock_now": 0, "status": "pending", "resolved_at": null, "windows": [{"window": 1, "name": "RX1", "offset_after_uplink_end": 1, "open_second": 1, "state": "scheduled", "opened_at": null, "decided_at": null, "gateway_id": null, "detail": null}, {"window": 2, "name": "RX2", "offset_after_uplink_end": 2, "open_second": 2, "state": "scheduled", "opened_at": null, "decided_at": null, "gateway_id": null, "detail": null}], "relays": [{"seq": 3, "gateway_id": "GW1", "relay_at": 0, "uplink_end": 0, "late": false, "usable": true, "note": "转报已受理（虚拟第 0 秒），可用于 RX1/RX2 裁决"}], "relayed_gateway_ids": ["GW1"], "relay_gateway_eligibility_now": [{"gateway_id": "GW1", "label": "1号网关（UDP 接收端 GW1）", "udp_target": "127.0.0.1:17001", "earliest_second": 0, "cooldown_seconds": 2, "last_send_at": null, "cooldown_until": null, "current_second": 0, "eligible_now": true, "block_reasons": [], "send_count": 0}], "downlink": null, "unacked_code": n …
+
+── 推进到第 1 秒：两帧 RX1 同时开窗
+   POST /sim/tick → HTTP 200
+   {"clock": 1, "events": [{"seq": 9, "at_second": 1, "kind": "window_open", "meter_id": "M1", "frame_no": 201, "window": 1, "window_second": 1, "event": {"at_second": 1, "kind": "window_open", "meter_id": "M1", "frame_no": 201, "window": 1, "window_name": "RX1", "window_second": 1, "tick_second": 1}}, {"seq": 10, "at_second": 1, "kind": "window_open", "meter_id": "M2", "frame_no": 202, "window": 1, "window_second": 1, "event": {"at_second": 1, "kind": "window_open", "meter_id": "M2", "frame_no": 202, "window": 1, "window_name": "RX1", "window_second": 1, "tick_second": 1}}]}
+   ✅ PASS M1/M2 的 RX1 均开窗 | [('M1', 201), ('M2', 202)]
+
+── M1#201 在 RX1 自动发送
+   POST /frames/M1/201/send → HTTP 200
+   {"sent": true, "downlink": {"ack_id": "ACK-M1-201-0001", "meter_id": "M1", "frame_no": 201, "gateway_id": "GW1", "window": 1, "window_name": "RX1", "send_second": 1, "decision": "manual_rx1", "udp_target": "127.0.0.1:17001", "payload": {"protocol": "class-a-ack-drill/1", "kind": "downlink_ack_command", "ack_id": "ACK-M1-201-0001", "meter_id": "M1", "meter_label": "1号水表", "frame_no": 201, "uplink_end": 0, "window": 1, "window_name": "RX1", "window_second": 1, "virtual_send_second": 1, "gateway_id": "GW1", "gateway_label": "1号网关（UDP 接收端 GW1）", "decision": "manual_rx1", "issued_wall_ts": 1796442137.849154}, "wall_sent": 1796442137.8492477}}
+   ✅ PASS M1#201 经 GW1 在第 1 秒 RX1 发出 | status=200 gw=GW1 t=1
+
+── M2#202 在 RX1 选择等待（把 GW1 留给先到的 M1 决策）
+   POST /frames/M2/202/wait → HTTP 200
+   {"waited": true, "window": {"window": 1, "name": "RX1", "offset_after_uplink_end": 1, "open_second": 1, "state": "waited", "opened_at": 1, "decided_at": 1, "gateway_id": null, "detail": "演练者选择 RX1 等待：不发送，继续推进到 RX2 自动裁决"}}
+   ✅ PASS M2 RX1 记录为 waited
+
+── 第 1 秒补提交 M2#202 的 GW2 转报（RX2 前的及时转报）
+   POST /relays → HTTP 200
+   {"accepted": true, "relay": {"seq": 4, "gateway_id": "GW2", "relay_at": 1, "uplink_end": 0, "late": false, "usable": true, "note": "转报已受理（虚拟第 1 秒），可用于 RX1/RX2 裁决"}, "frame": {"meter_id": "M2", "meter_label": "2号水表", "frame_no": 202, "uplink_end": 0, "registered_at": 0, "clock_now": 1, "status": "pending", "resolved_at": null, "windows": [{"window": 1, "name": "RX1", "offset_after_uplink_end": 1, "open_second": 1, "state": "waited", "opened_at": 1, "decided_at": 1, "gateway_id": null, "detail": "演练者选择 RX1 等待：不发送，继续推进到 RX2 自动裁决"}, {"window": 2, "name": "RX2", "offset_after_uplink_end": 2, "open_second": 2, "state": "scheduled", "opened_at": null, "decided_at": null, "gateway_id": null, "detail": null}], "relays": [{"seq": 3, "gateway_id": "GW1", "relay_at": 0, "uplink_end": 0, "late": false, "usable": true, "note": "转报已受理（虚拟第 0 秒），可用于 RX1/RX2 裁决"}, {"seq": 4, "gateway_id": "GW2", "relay_at": 1, "uplink_end": 0, "late": false, "usable": true, "note": "转报已受理（虚拟第 1 秒），可用于 RX1/RX2 裁决"}], "relayed_gateway_ids": ["GW1", "GW2"], "relay_gateway_eligibility_now": [{"gateway_id": "GW1", "label": "1号网关（UDP 接收端 GW1）", "udp_target": "127.0.0.1:17001", "earliest_second": 0, "cooldown_seconds": 2,  …
+   ✅ PASS 该转报在窗口内、usable=true
+
+── 查询网关当前资格（此时时钟仍为 1）
+   GET /gateways → HTTP 200
+   {"clock": 1, "gateways": [{"gateway_id": "GW1", "label": "1号网关（UDP 接收端 GW1）", "udp_target": "127.0.0.1:17001", "earliest_second": 0, "cooldown_seconds": 2, "last_send_at": 1, "cooldown_until": 3, "current_second": 1, "eligible_now": false, "block_reasons": ["COOLDOWN：GW1 第 1 秒发过确认，冷却 2 秒，第 3 秒才恢复（当前第 1 秒）"], "send_count": 1}, {"gateway_id": "GW2", "label": "2号网关（UDP 接收端 GW2）", "udp_target": "127.0.0.1:17002", "earliest_second": 2, "cooldown_seconds": 0, "last_send_at": null, "cooldown_until": null, "current_second": 1, "eligible_now": false, "block_reasons": ["NOT_STARTED：GW2 设定第 2 秒起才可发，当前第 1 秒"], "send_count": 0}]}
+   ✅ PASS GW1 第 1 秒发完后 cooldown_until=3 | last=1 until=3
+
+── 推进到第 2 秒：M2#202 的 RX2 自动裁决
+   POST /sim/tick → HTTP 200
+   {"clock": 2, "events": [{"seq": 14, "at_second": 2, "kind": "downlink_sent", "ack_id": "ACK-M2-202-0002", "meter_id": "M2", "frame_no": 202, "gateway_id": "GW2", "window": 2, "send_second": 2, "decision": "auto_rx2", "udp_target": "127.0.0.1:17002", "blocked_candidates": [{"gateway_id": "GW1", "blocks": ["COOLDOWN：GW1 第 1 秒发过确认，冷却 2 秒，第 3 秒才恢复（当前第 2 秒）"]}]}]}
+   ✅ PASS RX2 自动发出 1 条确认 | [('M2', 202)]
+   ✅ PASS M2#202 改由 GW2 发出（GW1 冷却中被挡） | event={"seq": 14, "at_second": 2, "kind": "downlink_sent", "ack_id": "ACK-M2-202-0002", "meter_id": "M2", "frame_no": 202, "gateway_id": "GW2", "window": 2, "send_second": 2, "decision": "auto_rx2", "udp_target": "127.0.0.1:17002", "blocked_candidates": [{"gateway_id": "GW1", "blocks": ["COOLDOWN：GW1 第 1 秒发过确认，冷却 2 秒，第 3 秒才恢复（当前第 2 秒）"]}]}
+   ✅ PASS 裁决留痕显示 GW1 因 COOLDOWN 被挡（冷却约束其他表） | [{"gateway_id": "GW1", "blocks": ["COOLDOWN：GW1 第 1 秒发过确认，冷却 2 秒，第 3 秒才恢复（当前第 2 秒）"]}]
+
+── 按帧查 M2#202 终态
+   GET /frames/M2/202 → HTTP 200
+   {"frame": {"meter_id": "M2", "meter_label": "2号水表", "frame_no": 202, "uplink_end": 0, "registered_at": 0, "clock_now": 2, "status": "acked", "resolved_at": 2, "windows": [{"window": 1, "name": "RX1", "offset_after_uplink_end": 1, "open_second": 1, "state": "waited", "opened_at": 1, "decided_at": 1, "gateway_id": null, "detail": "演练者选择 RX1 等待：不发送，继续推进到 RX2 自动裁决"}, {"window": 2, "name": "RX2", "offset_after_uplink_end": 2, "open_second": 2, "state": "sent", "opened_at": 2, "decided_at": 2, "gateway_id": "GW2", "detail": "RX2 自动裁决：1 个合格网关，按 ID 字典序选择 GW2（ack ACK-M2-202-0002）"}], "relays": [{"seq": 3, "gateway_id": "GW1", "relay_at": 0, "uplink_end": 0, "late": false, "usable": true, "note": "转报已受理（虚拟第 0 秒），可用于 RX1/RX2 裁决"}, {"seq": 4, "gateway_id": "GW2", "relay_at": 1, "uplink_end": 0, "late": false, "usable": true, "note": "转报已受理（虚拟第 1 秒），可用于 RX1/RX2 裁决"}], "relayed_gateway_ids": ["GW1", "GW2"], "relay_gateway_eligibility_now": [{"gateway_id": "GW1", "label": "1号网关（UDP 接收端 GW1）", "udp_target": "127.0.0.1:17001", "earliest_second": 0, "cooldown_seconds": 2, "last_send_at": 1, "cooldown_until": 3, "current_second": 2, "eligible_now": false, "block_reasons": ["COOLDOWN：GW1 第 1 秒发过确认，冷却  …
+   ✅ PASS M2#202 状态 acked、RX2、GW2、第 2 秒
+   ✅ PASS 窗口轨迹：RX1=waited，RX2=sent(GW2) | rx1=waited rx2=sent/GW2
+   ✅ PASS 第 2 秒时 GW1 仍在冷却（eligible_now=false），GW2 已到起发秒且空闲 | GW1 blocks=['COOLDOWN：GW1 第 1 秒发过确认，冷却 2 秒，第 3 秒才恢复（当前第 2 秒）']；GW2 blocks=[]
+
+── 交叉核对两个 UDP 接收端实收
+   FS data → HTTP 0
+   {"ack1_hits": 1, "ack2_hits": 1}
+   ✅ PASS M1#201 的 ack1 由 GW1 接收端实收 | ['GW1']
+   ✅ PASS M2#202 的 ack2 由 GW2 接收端实收 | ['GW2']
+   ✅ PASS GW1 接收端没有收到 M2#202（冷却期未被选用） | ['GW2']
+
+场景 contention 结果：14/14 检查通过 → OK
+
+==============================================================================
+场景：miss
+==============================================================================
+
+── 重置演练状态
+   POST /sim/reset → HTTP 200
+   {"clock": 0, "meters": [{"meter_id": "M1", "label": "1号水表", "location": "北区 1 单元", "note": "电池供电抄表终端，LoRaWAN Class A，上行结束后只开 RX1/RX2 两个短窗"}, {"meter_id": "M2", "label": "2号水表", "location": "南区 2 单元", "note": "电池供电抄表终端，LoRaWAN Class A，上行结束后只开 RX1/RX2 两个短窗"}], "gateways": [{"gateway_id": "GW1", "label": "1号网关（UDP 接收端 GW1）", "udp_target": "127.0.0.1:17001", "earliest_second": 0, "cooldown_seconds": 0, "last_send_at": null, "cooldown_until": null, "current_second": 0, "eligible_now": true, "block_reasons": [], "send_count": 0}, {"gateway_id": "GW2", "label": "2号网关（UDP 接收端 GW2）", "udp_target": "127.0.0.1:17002", "earliest_second": 0, "cooldown_seconds": 0, "last_send_at": null, "cooldown_until": null, "current_second": 0, "eligible_now": true, "block_reasons": [], "send_count": 0}], "frames": [], "downlinks": [], "unacknowledged": [], "events": [{"seq": 1, "at_second": 0, "kind": "sim_reset", "keep_gateway_config": false}]}
+
+── GW1：第 0 秒可发、冷却 2 秒
+   PUT /gateways/GW1/config → HTTP 200
+   {"updated": true, "gateway": {"gateway_id": "GW1", "label": "1号网关（UDP 接收端 GW1）", "udp_target": "127.0.0.1:17001", "earliest_second": 0, "cooldown_seconds": 2, "last_send_at": null, "cooldown_until": null, "current_second": 0, "eligible_now": true, "block_reasons": [], "send_count": 0}}
+
+── GW2：第 5 秒起才可发（窗口内一直 NOT_STARTED）
+   PUT /gateways/GW2/config → HTTP 200
+   {"updated": true, "gateway": {"gateway_id": "GW2", "label": "2号网关（UDP 接收端 GW2）", "udp_target": "127.0.0.1:17002", "earliest_second": 5, "cooldown_seconds": 0, "last_send_at": null, "cooldown_until": null, "current_second": 0, "eligible_now": false, "block_reasons": ["NOT_STARTED：GW2 设定第 5 秒起才可发，当前第 0 秒"], "send_count": 0}}
+
+── M1#301 只由 GW2 转报（但 GW2 第 5 秒才能发）
+   POST /relays → HTTP 200
+   {"accepted": true, "relay": {"seq": 1, "gateway_id": "GW2", "relay_at": 0, "uplink_end": 0, "late": false, "usable": true, "note": "转报已受理（虚拟第 0 秒），可用于 RX1/RX2 裁决"}, "frame": {"meter_id": "M1", "meter_label": "1号水表", "frame_no": 301, "uplink_end": 0, "registered_at": 0, "clock_now": 0, "status": "pending", "resolved_at": null, "windows": [{"window": 1, "name": "RX1", "offset_after_uplink_end": 1, "open_second": 1, "state": "scheduled", "opened_at": null, "decided_at": null, "gateway_id": null, "detail": null}, {"window": 2, "name": "RX2", "offset_after_uplink_end": 2, "open_second": 2, "state": "scheduled", "opened_at": null, "decided_at": null, "gateway_id": null, "detail": null}], "relays": [{"seq": 1, "gateway_id": "GW2", "relay_at": 0, "uplink_end": 0, "late": false, "usable": true, "note": "转报已受理（虚拟第 0 秒），可用于 RX1/RX2 裁决"}], "relayed_gateway_ids": ["GW2"], "relay_gateway_eligibility_now": [{"gateway_id": "GW2", "label": "2号网关（UDP 接收端 GW2）", "udp_target": "127.0.0.1:17002", "earliest_second": 5, "cooldown_seconds": 0, "last_send_at": null, "cooldown_until": null, "current_second": 0, "eligible_now": false, "block_reasons": ["NOT_STARTED：GW2 设定第 5 秒起才可发，当前第 0 秒"], "send_count": 0} …
+
+── M2#302 登记但没有任何网关转报
+   POST /frames → HTTP 200
+   {}
+
+── 推进到第 1 秒（RX1）
+   POST /sim/tick → HTTP 200
+   {}
+
+── RX1 尝试自动发送 M1#301 → 应无合格网关
+   POST /frames/M1/301/send → HTTP 409
+   {"error": {"code": "NO_ELIGIBLE_GATEWAY", "message": "第 1 秒 1 号窗没有可用网关：必须已转报该帧且起发秒/冷却条件满足", "details": {"code": "NO_ELIGIBLE_GATEWAY", "message": "有网关转报该帧，但 RX2 时刻没有网关同时满足“已转报 + 起发秒已到 + 冷却结束”", "at_second": 1, "rx2_second": 2, "relay_gateway_ids": ["GW2"], "blocked_gateways": [{"gateway_id": "GW2", "relay_at": 0, "usable": true, "blocks": ["NOT_STARTED：GW2 设定第 5 秒起才可发，当前第 1 秒"], "gateway": {"gateway_id": "GW2", "label": "2号网关（UDP 接收端 GW2）", "udp_target": "127.0.0.1:17002", "earliest_second": 5, "cooldown_seconds": 0, "last_send_at": null, "cooldown_until": null, "current_second": 1, "eligible_now": false, "block_reasons": ["NOT_STARTED：GW2 设定第 5 秒起才可发，当前第 1 秒"], "send_count": 0}}]}}}
+   ✅ PASS 自动发送被 409 NO_ELIGIBLE_GATEWAY 拒绝 | status=409 code=NO_ELIGIBLE_GATEWAY
+   ✅ PASS 拒绝明细指出 GW2 NOT_STARTED（第 5 秒起） | [{"gateway_id": "GW2", "relay_at": 0, "usable": true, "blocks": ["NOT_STARTED：GW2 设定第 5 秒起才可发，当前第 1 秒"], "gateway": {"gateway_id": "GW2", "label": "2号网关（UDP 接收端 GW2）", "udp_target": "127.0.0.1:17002", "earliest_second": 5, "cooldown_seconds": 0, "last_send_at": null, "cooldown_until": null, "current_second": 1, "eligible_now": false, "block_reasons": ["NOT_STARTED：GW2 设定第 5 秒起才可发，当前第 1 秒"], "send_
+
+── 显式指定 GW2 发送 → 仍被时间条件拒绝
+   POST /frames/M1/301/send → HTTP 409
+   {"error": {"code": "GATEWAY_NOT_ELIGIBLE", "message": "网关 GW2 在第 1 秒不满足发送条件", "details": {"gateway": {"gateway_id": "GW2", "label": "2号网关（UDP 接收端 GW2）", "udp_target": "127.0.0.1:17002", "earliest_second": 5, "cooldown_seconds": 0, "last_send_at": null, "cooldown_until": null, "current_second": 1, "eligible_now": false, "block_reasons": ["NOT_STARTED：GW2 设定第 5 秒起才可发，当前第 1 秒"], "send_count": 0}, "blocks": ["NOT_STARTED：GW2 设定第 5 秒起才可发，当前第 1 秒"]}}}
+   ✅ PASS 显式指定不合格网关返回 409 GATEWAY_NOT_ELIGIBLE | status=409 code=GATEWAY_NOT_ELIGIBLE
+
+── M2#302 在 RX1 记录等待
+   POST /frames/M2/302/wait → HTTP 200
+   {"waited": true, "window": {"window": 1, "name": "RX1", "offset_after_uplink_end": 1, "open_second": 1, "state": "waited", "opened_at": 1, "decided_at": 1, "gateway_id": null, "detail": "演练者选择 RX1 等待：不发送，继续推进到 RX2 自动裁决"}}
+
+── 推进到第 2 秒（RX2 自动裁决）
+   POST /sim/tick → HTTP 200
+   {"clock": 2, "events": [{"seq": 10, "at_second": 2, "kind": "frame_unacknowledged", "meter_id": "M1", "frame_no": 301, "code": "NO_ELIGIBLE_GATEWAY"}, {"seq": 11, "at_second": 2, "kind": "frame_unacknowledged", "meter_id": "M2", "frame_no": 302, "code": "NO_RELAY"}]}
+   ✅ PASS 两帧都产生 frame_unacknowledged | [('M1', 301, 'NO_ELIGIBLE_GATEWAY'), ('M2', 302, 'NO_RELAY')]
+
+── 按帧查 M1#301 未确认原因
+   GET /frames/M1/301/unacked-reason → HTTP 200
+   {"meter_id": "M1", "frame_no": 301, "status": "unacknowledged", "unacknowledged": true, "code": "NO_ELIGIBLE_GATEWAY", "reason": {"code": "NO_ELIGIBLE_GATEWAY", "message": "有网关转报该帧，但 RX2 时刻没有网关同时满足“已转报 + 起发秒已到 + 冷却结束”", "at_second": 2, "rx2_second": 2, "relay_gateway_ids": ["GW2"], "blocked_gateways": [{"gateway_id": "GW2", "relay_at": 0, "usable": true, "blocks": ["NOT_STARTED：GW2 设定第 5 秒起才可发，当前第 2 秒"], "gateway": {"gateway_id": "GW2", "label": "2号网关（UDP 接收端 GW2）", "udp_target": "127.0.0.1:17002", "earliest_second": 5, "cooldown_seconds": 0, "last_send_at": null, "cooldown_until": null, "current_second": 2, "eligible_now": false, "block_reasons": ["NOT_STARTED：GW2 设定第 5 秒起才可发，当前第 2 秒"], "send_count": 0}}]}}
+   ✅ PASS M1#301 原因码 NO_ELIGIBLE_GATEWAY 且含 GW2 起发限制 | NO_ELIGIBLE_GATEWAY
+
+── 按帧查 M2#302 未确认原因
+   GET /frames/M2/302/unacked-reason → HTTP 200
+   {"meter_id": "M2", "frame_no": 302, "status": "unacknowledged", "unacknowledged": true, "code": "NO_RELAY", "reason": {"code": "NO_RELAY", "message": "没有任何网关转报该帧，RX2 无候选网关", "at_second": 2, "rx2_second": 2, "relay_gateway_ids": [], "blocked_gateways": []}}
+   ✅ PASS M2#302 原因码 NO_RELAY | NO_RELAY
+
+── 汇总查询未确认列表
+   GET /unacknowledged → HTTP 200
+   {"clock": 2, "count": 2, "frames": [{"meter_id": "M1", "meter_label": "1号水表", "frame_no": 301, "uplink_end": 0, "registered_at": 0, "clock_now": 2, "status": "unacknowledged", "resolved_at": 2, "windows": [{"window": 1, "name": "RX1", "offset_after_uplink_end": 1, "open_second": 1, "state": "expired", "opened_at": 1, "decided_at": 2, "gateway_id": null, "detail": "RX1 未发送也未显式等待，推进到 RX2 时自动结束"}, {"window": 2, "name": "RX2", "offset_after_uplink_end": 2, "open_second": 2, "state": "missed", "opened_at": 2, "decided_at": 2, "gateway_id": null, "detail": "RX2 无可用网关，记未确认：NO_ELIGIBLE_GATEWAY"}], "relays": [{"seq": 1, "gateway_id": "GW2", "relay_at": 0, "uplink_end": 0, "late": false, "usable": true, "note": "转报已受理（虚拟第 0 秒），可用于 RX1/RX2 裁决"}], "relayed_gateway_ids": ["GW2"], "relay_gateway_eligibility_now": [{"gateway_id": "GW2", "label": "2号网关（UDP 接收端 GW2）", "udp_target": "127.0.0.1:17002", "earliest_second": 5, "cooldown_seconds": 0, "last_send_at": null, "cooldown_until": null, "current_second": 2, "eligible_now": false, "block_reasons": ["NOT_STARTED：GW2 设定第 5 秒起才可发，当前第 2 秒"], "send_count": 0}], "downlink": null, "unacked_code": "NO_ELIGIBLE_GATEWAY", "unacked_reason": {"code": "NO_ELI …
+   ✅ PASS 未确认列表包含 301/302 两帧 | {('M2', 302), ('M1', 301)}
+
+── RX2 结束后为已未确认的 M2#302 补 GW1 转报（迟到转报）
+   POST /relays → HTTP 200
+   {"accepted": true, "relay": {"seq": 2, "gateway_id": "GW1", "relay_at": 2, "uplink_end": 0, "late": true, "usable": false, "note": "迟到转报：该帧已在第 2 秒终结为 unacknowledged，转报不会另开窗口"}, "frame": {"meter_id": "M2", "meter_label": "2号水表", "frame_no": 302, "uplink_end": 0, "registered_at": 0, "clock_now": 2, "status": "unacknowledged", "resolved_at": 2, "windows": [{"window": 1, "name": "RX1", "offset_after_uplink_end": 1, "open_second": 1, "state": "waited", "opened_at": 1, "decided_at": 1, "gateway_id": null, "detail": "演练者选择 RX1 等待：不发送，继续推进到 RX2 自动裁决"}, {"window": 2, "name": "RX2", "offset_after_uplink_end": 2, "open_second": 2, "state": "missed", "opened_at": 2, "decided_at": 2, "gateway_id": null, "detail": "RX2 无可用网关，记未确认：NO_RELAY"}], "relays": [{"seq": 2, "gateway_id": "GW1", "relay_at": 2, "uplink_end": 0, "late": true, "usable": false, "note": "迟到转报：该帧已在第 2 秒终结为 unacknowledged，转报不会另开窗口"}], "relayed_gateway_ids": ["GW1"], "relay_gateway_eligibility_now": [{"gateway_id": "GW1", "label": "1号网关（UDP 接收端 GW1）", "udp_target": "127.0.0.1:17001", "earliest_second": 0, "cooldown_seconds": 2, "last_send_at": null, "cooldown_until": null, "current_second": 2, "eligible_now": true, "block_reasons" …
+   ✅ PASS 迟到转报被留痕但 late=true / usable=false | 迟到转报：该帧已在第 2 秒终结为 unacknowledged，转报不会另开窗口
+   ✅ PASS 帧仍为 unacknowledged 且没有 downlink
+
+── 再推进到第 3 秒，确认迟到转报没有触发任何补发
+   POST /sim/tick → HTTP 200
+   {"clock": 3, "events": []}
+   ✅ PASS 第 3 秒无 downlink_sent | []
+   ✅ PASS M2#302 依旧未确认、无确认指令
+
+── 登记未来帧 M1#401，t0=10
+   POST /frames → HTTP 200
+   {"created": true, "frame": {"meter_id": "M1", "meter_label": "1号水表", "frame_no": 401, "uplink_end": 10, "registered_at": 3, "clock_now": 3, "status": "pending", "resolved_at": null, "windows": [{"window": 1, "name": "RX1", "offset_after_uplink_end": 1, "open_second": 11, "state": "scheduled", "opened_at": null, "decided_at": null, "gateway_id": null, "detail": null}, {"window": 2, "name": "RX2", "offset_after_uplink_end": 2, "open_second": 12, "state": "scheduled", "opened_at": null, "decided_at": null, "gateway_id": null, "detail": null}], "relays": [], "relayed_gateway_ids": [], "relay_gateway_eligibility_now": [], "downlink": null, "unacked_code": null, "unacked_reason": null, "events": [{"at_second": 3, "kind": "uplink_registered", "meter_id": "M1", "frame_no": 401, "uplink_end": 10, "rx1_second": 11, "rx2_second": 12}]}}
+   ✅ PASS 窗口按上行结束秒锚定：RX1=11、RX2=12（当前时钟 3） | {1: 11, 2: 12}
+   ✅ PASS 未确认帧在两个 UDP 接收端都没有任何确认指令 | stray=[]
+
+场景 miss 结果：13/13 检查通过 → OK
+
+结构化报告已写入 docs/drill-result.json
+
+全部场景通过 ✅

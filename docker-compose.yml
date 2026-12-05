@@ -1,0 +1,83 @@
+# LoRaWAN Class A 本地下行时序演练 —— 一键启动
+#   docker compose up --build
+# 然后浏览器打开 http://localhost:8000/docs
+# 实测驱动：
+#   docker compose exec server python scripts/drill_demo.py all \
+#       --base http://127.0.0.1:8000 --data-dir /data --report /data/drill-result.json
+# 宿主机也可直接看 ./data/gw1_received.jsonl 与 ./data/gw2_received.jsonl 的实收记录。
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: class-a-downlink-drill:latest
+    container_name: class-a-drill-server
+    ports:
+      - "8000:8000"
+    environment:
+      # 引擎把确认指令 UDP 发往 compose 内网里的两个网关接收端
+      GW1_UDP_HOST: gw1
+      GW1_UDP_PORT: "17001"
+      GW2_UDP_HOST: gw2
+      GW2_UDP_PORT: "17002"
+      # /gateways/{id}/receipts 从共享卷读取 UDP 接收端落盘的实收记录
+      RECEIPT_LOG_DIR: /data
+    volumes:
+      - ./data:/data
+    depends_on:
+      - gw1
+      - gw2
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3).status == 200 else 1)"
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 3s
+    restart: unless-stopped
+
+  gw1:
+    image: class-a-downlink-drill:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: class-a-drill-gw1
+    command:
+      - python
+      - sim/gateway_udp_sim.py
+      - --id
+      - GW1
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "17001"
+      - --log
+      - /data/gw1_received.jsonl
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+
+  gw2:
+    image: class-a-downlink-drill:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: class-a-drill-gw2
+    command:
+      - python
+      - sim/gateway_udp_sim.py
+      - --id
+      - GW2
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "17002"
+      - --log
+      - /data/gw2_received.jsonl
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
